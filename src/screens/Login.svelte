@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Field from '../components/Field.svelte'
   import { sendCode, setGuest, verifyCode } from '../lib/auth.svelte'
 
   let step = $state<'email' | 'code'>('email')
@@ -40,38 +41,36 @@
   <h1>Demonic Cats</h1>
   <p class="muted">Fotografía gatos y completa tu pokédex felina.</p>
 
-  {#if step === 'email'}
-    <form onsubmit={submitEmail}>
-      <label for="email">Tu correo</label>
-      <input id="email" type="email" autocomplete="email" required bind:value={email} placeholder="tu@correo.com" />
-      <button class="btn btn-primary btn-block" disabled={busy}>
-        {busy ? 'Enviando…' : 'Enviarme un código'}
-      </button>
-    </form>
-  {:else}
-    <form onsubmit={submitCode}>
-      <label for="code">Escribe el código que te llegó a <strong>{email}</strong></label>
-      <input
-        id="code"
-        inputmode="numeric"
-        autocomplete="one-time-code"
-        pattern={'[0-9]{6,10}'}
-        maxlength="10"
-        required
-        bind:value={code}
-        placeholder="123456"
-      />
-      <button class="btn btn-primary btn-block" disabled={busy}>{busy ? 'Comprobando…' : 'Entrar'}</button>
-      <button type="button" class="btn btn-block link" onclick={() => ((step = 'email'), (code = ''))}>
-        Usar otro correo
-      </button>
-    </form>
-  {/if}
+  <misty-surface>
+    {#if step === 'email'}
+      <form onsubmit={submitEmail}>
+        <Field label="Tu correo" type="email" autocomplete="email" required bind:value={email} placeholder="tu@correo.com" />
+        <misty-button type="submit" size="lg" disabled={busy}>{busy ? 'Enviando…' : 'Enviarme un código'}</misty-button>
+      </form>
+    {:else}
+      <form onsubmit={submitCode}>
+        <p>Te enviamos un código a <strong>{email}</strong>.</p>
+        <Field
+          class="code"
+          label="Código"
+          inputmode="numeric"
+          autocomplete="one-time-code"
+          pattern={'[0-9]{6,10}'}
+          maxlength={10}
+          required
+          bind:value={code}
+          placeholder="123456"
+        />
+        <misty-button type="submit" size="lg" disabled={busy}>{busy ? 'Comprobando…' : 'Entrar'}</misty-button>
+        <misty-button variant="ghost" onclick={() => ((step = 'email'), (code = ''))}>Usar otro correo</misty-button>
+      </form>
+    {/if}
 
-  {#if error}<p class="error">{error}</p>{/if}
+    {#if error}<p class="error" role="alert">{error}</p>{/if}
+  </misty-surface>
 
   <div class="divider"><span>o</span></div>
-  <button class="btn btn-block" onclick={() => setGuest(true)}>Probar sin cuenta</button>
+  <misty-button variant="glass" size="lg" onclick={() => setGuest(true)}>Probar sin cuenta</misty-button>
   <p class="muted small">
     En modo invitado tus gatos se guardan solo en este dispositivo. Para compartirlos con el grupo,
     crea una cuenta y pide que te aprueben.
@@ -100,29 +99,28 @@
     gap: 12px;
   }
 
-  label {
-    font-size: 14px;
-    color: var(--muted);
+  form p,
+  .error {
+    margin: 0;
+    font-size: var(--misty-font-size-md);
   }
 
-  #code {
+  .error {
+    margin-top: 12px;
+  }
+
+  form :global(.code::part(input)) {
     font-size: 24px;
     letter-spacing: 6px;
     text-align: center;
-  }
-
-  .link {
-    background: none;
-    color: var(--muted);
-    font-weight: 400;
   }
 
   .divider {
     display: flex;
     align-items: center;
     gap: 12px;
-    color: var(--muted);
-    font-size: 13px;
+    color: var(--misty-text-2);
+    font-size: var(--misty-font-size-sm);
   }
 
   .divider::before,
@@ -130,12 +128,10 @@
     content: '';
     flex: 1;
     height: 1px;
-    background: var(--border);
+    background: var(--misty-border-4);
   }
 
   .small {
-    font-size: 13px;
-    margin: 0;
     text-align: center;
   }
 </style>

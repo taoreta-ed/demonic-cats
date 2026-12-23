@@ -1,9 +1,11 @@
 <script lang="ts">
   import { onMount } from 'svelte'
   import CoatBadge from '../components/CoatBadge.svelte'
+  import CoatPicker from '../components/CoatPicker.svelte'
+  import Field from '../components/Field.svelte'
   import { auth } from '../lib/auth.svelte'
   import { deleteCat, imageUrls, updateCat, type Cat } from '../lib/cats'
-  import { COAT_INFO, COAT_TYPES, type CoatType } from '../lib/coat'
+  import { COAT_INFO, type CoatType } from '../lib/coat'
 
   let { cat, onClose }: { cat: Cat; onClose: (changed: boolean) => void } = $props()
 
@@ -24,7 +26,8 @@
     }
   })
 
-  async function save() {
+  async function save(e: SubmitEvent) {
+    e.preventDefault()
     busy = true
     error = ''
     try {
@@ -52,47 +55,47 @@
 </script>
 
 <div class="detail" role="dialog" aria-modal="true" aria-label={cat.name}>
-  <button class="close" onclick={() => onClose(false)} aria-label="Cerrar">✕</button>
+  <button class="close" onclick={() => onClose(false)} aria-label="Cerrar">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+  </button>
 
   <div class="photo">
     {#if photoUrl}<img src={photoUrl} alt={cat.name} />{/if}
   </div>
 
-  <div class="body">
+  <misty-surface>
     {#if editing}
-      <label for="edit-name">Nombre</label>
-      <input id="edit-name" maxlength="40" bind:value={name} />
-      <label for="edit-coat">Tipo</label>
-      <select id="edit-coat" bind:value={coat}>
-        {#each COAT_TYPES as type (type)}
-          <option value={type}>{COAT_INFO[type].label}</option>
-        {/each}
-      </select>
-      <div class="actions">
-        <button class="btn" onclick={() => (editing = false)} disabled={busy}>Cancelar</button>
-        <button class="btn btn-primary" onclick={save} disabled={busy}>Guardar cambios</button>
-      </div>
-    {:else}
-      <h2>{cat.name}</h2>
-      <div class="meta">
-        <CoatBadge coat={cat.coat_type} size="md" />
-        <span class="pill">🐾 {Math.round(cat.confidence * 100)}% gato</span>
-      </div>
-      <p class="muted">
-        {date}{#if cat.author}&nbsp;· encontrado por {cat.author}{/if}
-      </p>
-      {#if cat.coat_guess && cat.coat_guess !== cat.coat_type}
-        <p class="muted small">La app sugirió «{COAT_INFO[cat.coat_guess].label}».</p>
-      {/if}
-      {#if isOwner}
+      <form class="body" onsubmit={save}>
+        <Field label="Nombre" maxlength={40} bind:value={name} />
+        <CoatPicker bind:value={coat} />
         <div class="actions">
-          <button class="btn btn-danger" onclick={remove} disabled={busy}>Borrar</button>
-          <button class="btn" onclick={() => (editing = true)} disabled={busy}>Editar</button>
+          <misty-button variant="glass" size="lg" onclick={() => (editing = false)} disabled={busy}>Cancelar</misty-button>
+          <misty-button type="submit" size="lg" disabled={busy}>Guardar cambios</misty-button>
         </div>
-      {/if}
+      </form>
+    {:else}
+      <div class="body">
+        <h2>{cat.name}</h2>
+        <div class="meta">
+          <CoatBadge coat={cat.coat_type} />
+          <misty-badge variant="accent">🐾 {Math.round(cat.confidence * 100)}% gato</misty-badge>
+        </div>
+        <p class="muted">
+          {date}{#if cat.author}&nbsp;· encontrado por {cat.author}{/if}
+        </p>
+        {#if cat.coat_guess && cat.coat_guess !== cat.coat_type}
+          <p class="muted small">La app sugirió «{COAT_INFO[cat.coat_guess].label}».</p>
+        {/if}
+        {#if isOwner}
+          <div class="actions">
+            <misty-button class="danger" variant="tinted" size="lg" onclick={remove} disabled={busy}>Borrar</misty-button>
+            <misty-button variant="glass" size="lg" onclick={() => (editing = true)} disabled={busy}>Editar</misty-button>
+          </div>
+        {/if}
+      </div>
     {/if}
-    {#if error}<p class="error">{error}</p>{/if}
-  </div>
+    {#if error}<p class="error" role="alert">{error}</p>{/if}
+  </misty-surface>
 </div>
 
 <style>
@@ -100,7 +103,6 @@
     position: fixed;
     inset: 0;
     z-index: 30;
-    background: var(--bg);
     overflow-y: auto;
     animation: fade 0.2s ease-out;
   }
@@ -114,12 +116,21 @@
     height: 40px;
     border-radius: 50%;
     border: none;
-    background: rgba(0, 0, 0, 0.55);
-    font-size: 18px;
+    display: grid;
+    place-items: center;
+    background: var(--misty-surface-popup);
+  }
+
+  .close svg {
+    width: 20px;
+    height: 20px;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
   }
 
   .photo {
-    background: #000;
+    background: var(--misty-color-black);
     min-height: 40dvh;
     display: grid;
     place-items: center;
@@ -131,12 +142,15 @@
     object-fit: contain;
   }
 
-  .body {
-    padding: 20px 20px calc(var(--safe-bottom) + 24px);
-    display: grid;
-    gap: 10px;
+  misty-surface {
     max-width: 520px;
-    margin: 0 auto;
+    margin: 16px auto calc(var(--safe-bottom) + 24px);
+    padding: 0 16px;
+  }
+
+  .body {
+    display: grid;
+    gap: 12px;
   }
 
   h2 {
@@ -149,24 +163,8 @@
     flex-wrap: wrap;
   }
 
-  .pill {
-    background: var(--surface-2);
-    border-radius: 999px;
-    padding: 4px 12px;
-    font-size: 14px;
-  }
-
   p {
     margin: 0;
-  }
-
-  .small {
-    font-size: 13px;
-  }
-
-  label {
-    font-size: 13px;
-    color: var(--muted);
   }
 
   .actions {

@@ -5,6 +5,7 @@
   import { imageUrls, listFeed, listMine, type Cat } from '../lib/cats'
   import { COAT_INFO, COAT_TYPES } from '../lib/coat'
   import { isConfigured } from '../lib/supabase'
+  import { setTheme, theme } from '../lib/theme.svelte'
 
   let { version, onOpen }: { version: number; onOpen: (cat: Cat) => void } = $props()
 
@@ -71,9 +72,18 @@
     <section class="panel">
       {#if auth.session}
         <p class="muted small">Sesión: {auth.session.user.email}</p>
-        <button class="btn btn-block" onclick={signOut}>Cerrar sesión</button>
+        <misty-button variant="glass" size="lg" onclick={signOut}>Cerrar sesión</misty-button>
       {:else if isConfigured}
-        <button class="btn btn-primary btn-block" onclick={() => setGuest(false)}>Iniciar sesión o crear cuenta</button>
+        <misty-button size="lg" onclick={() => setGuest(false)}>Iniciar sesión o crear cuenta</misty-button>
+      {/if}
+      {#if !theme.forced}
+        <misty-surface elevation="1" padding="sm">
+          <misty-toggle
+            label="Tema oscuro"
+            checked={theme.current === 'dark'}
+            onchange={(e) => setTheme(e.currentTarget.checked ? 'dark' : 'light')}
+          ></misty-toggle>
+        </misty-surface>
       {/if}
       <InstallSteps />
     </section>
@@ -84,9 +94,9 @@
   {:else if auth.session && !auth.profile?.approved}
     <div class="banner">
       🔒 Tu cuenta está pendiente de aprobación. Mientras, tus gatos se guardan solo en este dispositivo.
-      <button class="btn small-btn" onclick={checkApproval} disabled={checking}>
+      <misty-button variant="tinted" onclick={checkApproval} disabled={checking}>
         {checking ? 'Comprobando…' : '¿Ya me aprobaron?'}
-      </button>
+      </misty-button>
     </div>
   {:else if !auth.session}
     <p class="banner">👻 Modo invitado: tus gatos se guardan solo en este dispositivo.</p>
@@ -174,11 +184,14 @@
   }
 
   .account {
-    background: var(--surface-2);
-    border: none;
-    border-radius: 999px;
-    padding: 6px 12px;
-    font-size: 14px;
+    background: var(--misty-surface-2);
+    -webkit-backdrop-filter: var(--misty-glass-effect-filter);
+    backdrop-filter: var(--misty-glass-effect-filter);
+    border: 1px solid var(--misty-border-2);
+    border-radius: var(--misty-radius-pill);
+    min-height: 36px;
+    padding: 0 14px;
+    font-size: var(--misty-font-size-md);
   }
 
   .panel {
@@ -188,27 +201,29 @@
   }
 
   .banner {
-    font-size: 14px;
+    font-size: var(--misty-font-size-md);
     padding: 12px;
     margin: 0 0 12px;
-    border-radius: 12px;
-    background: rgba(139, 92, 246, 0.12);
-    border: 1px solid rgba(139, 92, 246, 0.35);
+    border-radius: var(--misty-radius-md);
+    background: var(--misty-surface-2);
+    -webkit-backdrop-filter: var(--misty-glass-effect-filter);
+    backdrop-filter: var(--misty-glass-effect-filter);
+    border: 1px solid var(--misty-border-3);
     display: grid;
     gap: 8px;
   }
 
-  .small-btn {
-    padding: 8px 12px;
-    font-size: 14px;
+  .banner misty-button {
     justify-self: start;
   }
 
   .segmented {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    background: var(--surface);
-    border-radius: 12px;
+    background: var(--misty-surface-2);
+    -webkit-backdrop-filter: var(--misty-glass-effect-filter);
+    backdrop-filter: var(--misty-glass-effect-filter);
+    border-radius: var(--misty-radius-md);
     padding: 4px;
     margin-bottom: 16px;
   }
@@ -216,15 +231,15 @@
   .segmented button {
     border: none;
     background: none;
-    padding: 8px;
-    border-radius: 9px;
-    color: var(--muted);
-    font-weight: 600;
+    min-height: 38px;
+    border-radius: var(--misty-radius-sm);
+    color: var(--misty-text-2);
+    font-weight: var(--misty-font-weight-semibold);
   }
 
   .segmented button.active {
-    background: var(--surface-2);
-    color: var(--text);
+    background: var(--misty-accent-light-2);
+    color: var(--misty-accent-text);
   }
 
   h2 {
@@ -242,9 +257,11 @@
   .slot {
     position: relative;
     aspect-ratio: 1;
-    border-radius: 14px;
-    border: 1px dashed var(--border);
-    background: var(--surface);
+    border-radius: var(--misty-radius-md);
+    border: 1px dashed var(--misty-border-4);
+    background: var(--misty-surface-2);
+    -webkit-backdrop-filter: var(--misty-glass-effect-filter);
+    backdrop-filter: var(--misty-glass-effect-filter);
     overflow: hidden;
     padding: 0;
     display: grid;
@@ -252,7 +269,7 @@
   }
 
   .slot.found {
-    border: 2px solid var(--accent);
+    border: 2px solid var(--misty-accent-6);
   }
 
   .slot:disabled {
@@ -270,7 +287,8 @@
 
   .silhouette {
     font-size: 40px;
-    filter: grayscale(1) brightness(0.3);
+    filter: grayscale(1);
+    opacity: 0.35;
   }
 
   .slot-label,
@@ -280,13 +298,19 @@
     right: 0;
     bottom: 0;
     padding: 14px 6px 5px;
-    font-size: 12px;
-    font-weight: 600;
-    background: linear-gradient(transparent, rgba(0, 0, 0, 0.8));
+    font-size: var(--misty-font-size-xs);
+    font-weight: var(--misty-font-weight-semibold);
     text-align: center;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
+  }
+
+  /* Sobre una foto el texto es siempre blanco; en una casilla vacía sigue al tema. */
+  .found .slot-label,
+  .tile-name {
+    color: var(--misty-color-white);
+    background: linear-gradient(transparent, color-mix(in srgb, var(--misty-color-black) 80%, transparent));
   }
 
   .grid {
@@ -299,9 +323,9 @@
     position: relative;
     aspect-ratio: 1;
     border: none;
-    border-radius: 10px;
+    border-radius: var(--misty-radius-sm);
     overflow: hidden;
-    background: var(--surface);
+    background: var(--misty-surface-2);
     padding: 0;
   }
 
@@ -319,16 +343,18 @@
     gap: 12px;
     align-items: center;
     text-align: left;
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 14px;
+    background: var(--misty-surface-2);
+    -webkit-backdrop-filter: var(--misty-glass-effect-filter);
+    backdrop-filter: var(--misty-glass-effect-filter);
+    border: 1px solid var(--misty-border-2);
+    border-radius: var(--misty-radius-md);
     padding: 8px;
   }
 
   .feed img {
     width: 76px;
     height: 76px;
-    border-radius: 10px;
+    border-radius: var(--misty-radius-sm);
     object-fit: cover;
     flex: none;
   }
@@ -347,13 +373,13 @@
     max-width: 100%;
   }
 
-  .small {
-    font-size: 13px;
-    margin: 0;
-  }
-
   .empty {
+    margin: 0;
     text-align: center;
     padding: 24px 12px;
+    border-radius: var(--misty-radius-md);
+    background: var(--misty-surface-2);
+    -webkit-backdrop-filter: var(--misty-glass-effect-filter);
+    backdrop-filter: var(--misty-glass-effect-filter);
   }
 </style>

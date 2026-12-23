@@ -5,7 +5,7 @@
   const installed = isStandalone()
 </script>
 
-<section class="install">
+<misty-surface elevation="1" padding="sm">
   <h3>📲 Instálala en tu teléfono</h3>
   {#if installed}
     <p class="muted">Ya la estás usando instalada. ¡Perfecto!</p>
@@ -18,7 +18,7 @@
     </ol>
   {:else if platform === 'android'}
     {#if install.canPrompt}
-      <button class="btn btn-primary btn-block" onclick={promptInstall}>Instalar app</button>
+      <misty-button variant="tinted" size="lg" onclick={promptInstall}>Instalar app</misty-button>
     {:else}
       <ol>
         <li>Abre esta página en <strong>Chrome</strong>.</li>
@@ -29,21 +29,19 @@
   {:else}
     <p class="muted">Abre esta página desde tu teléfono para instalarla como app.</p>
     {#if install.canPrompt}
-      <button class="btn btn-block" onclick={promptInstall}>Instalar en este equipo</button>
+      <misty-button variant="glass" size="lg" onclick={promptInstall}>Instalar en este equipo</misty-button>
     {/if}
   {/if}
-</section>
+</misty-surface>
 
 <style>
-  .install {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    padding: 16px;
+  misty-button {
+    display: block;
+    margin-top: 10px;
   }
 
   h3 {
-    font-size: 16px;
+    font-size: var(--misty-font-size-lg);
     margin-bottom: 8px;
   }
 
@@ -52,11 +50,11 @@
     padding-left: 20px;
     display: grid;
     gap: 6px;
-    font-size: 14px;
+    font-size: var(--misty-font-size-md);
   }
 
   p {
     margin: 0;
-    font-size: 14px;
+    font-size: var(--misty-font-size-md);
   }
 </style>

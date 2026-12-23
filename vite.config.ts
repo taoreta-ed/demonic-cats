@@ -1,14 +1,22 @@
 /// <reference types="vitest/config" />
+import { themeScript } from '@misty-ds/tokens/theme'
 import { svelte } from '@sveltejs/vite-plugin-svelte'
 import basicSsl from '@vitejs/plugin-basic-ssl'
-import { defineConfig } from 'vite'
+import { defineConfig, type Plugin } from 'vite'
 import { VitePWA } from 'vite-plugin-pwa'
+
+/** Pone el tema en <html> antes del primer pintado, para que no parpadee al cargar. */
+const mistyTheme: Plugin = {
+  name: 'misty-theme',
+  transformIndexHtml: () => [{ tag: 'script', children: themeScript(), injectTo: 'head' }],
+}
 
 // https://vite.dev/config/
 export default defineConfig(({ mode }) => ({
   plugins: [
     svelte(),
-    // `npm run dev:https` sirve con un certificado local para probar la cámara desde el teléfono.
+    mistyTheme,
+    // `pnpm dev:https` sirve con un certificado local para probar la cámara desde el teléfono.
     mode === 'https' && basicSsl(),
     VitePWA({
       registerType: 'autoUpdate',
@@ -21,8 +29,8 @@ export default defineConfig(({ mode }) => ({
         start_url: '/',
         display: 'standalone',
         orientation: 'portrait',
-        background_color: '#120d16',
-        theme_color: '#120d16',
+        background_color: '#0f0a1e',
+        theme_color: '#0f0a1e',
         icons: [
           { src: 'icons/icon-192.png', sizes: '192x192', type: 'image/png' },
           { src: 'icons/icon-512.png', sizes: '512x512', type: 'image/png' },
@@ -30,7 +38,8 @@ export default defineConfig(({ mode }) => ({
         ],
       },
       workbox: {
-        globPatterns: ['**/*.{js,css,html,svg,png,webp}'],
+        // De las fuentes, solo Figtree latina: Misty trae también otros alfabetos y JetBrains Mono.
+        globPatterns: ['**/*.{js,css,html,svg,png,webp}', '**/figtree-latin-wght-*.woff2'],
         // El wasm (~14 MB) y el modelo se cachean al primer uso, no en la instalación.
         globIgnores: ['mediapipe/**'],
         runtimeCaching: [

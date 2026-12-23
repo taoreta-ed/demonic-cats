@@ -1,24 +1,23 @@
 :root {
-  --bg: #120d16;
-  --surface: #1e1625;
-  --surface-2: #2a2033;
-  --border: #3a2d45;
-  --text: #f4eef8;
-  --muted: #a99bb5;
-  --accent: #ff4d6d;
-  --accent-2: #8b5cf6;
-  --ok: #4ade80;
-  --warn: #fbbf24;
-  --radius: 16px;
+  /* Marca: la rampa de generatePalette('#D62850'). Misty deriva de `iris` todo su acento, en claro y en oscuro. */
+  --misty-color-iris-1: #fff3f5;
+  --misty-color-iris-2: #ffd3d7;
+  --misty-color-iris-3: #fcb1b9;
+  --misty-color-iris-4: #f38f9a;
+  --misty-color-iris-5: #e76879;
+  --misty-color-iris-6: #d62850;
+  --misty-color-iris-7: #b4113c;
+  --misty-color-iris-8: #91002b;
+  --misty-color-iris-9: #6d001c;
+  --misty-color-iris-10: #4a0010;
+
   --tabbar-h: 64px;
   --safe-top: env(safe-area-inset-top, 0px);
   --safe-bottom: env(safe-area-inset-bottom, 0px);
 
-  color-scheme: dark;
-  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  font-family: var(--misty-font-family-sans);
   line-height: 1.4;
-  color: var(--text);
-  background: var(--bg);
+  color: var(--misty-text-1);
   -webkit-font-smoothing: antialiased;
   -webkit-tap-highlight-color: transparent;
 }
@@ -51,63 +50,42 @@ button {
   cursor: pointer;
 }
 
-input,
-select {
-  font: inherit;
-  color: var(--text);
-  background: var(--surface-2);
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  padding: 12px 14px;
-  width: 100%;
-  /* 16px evita el zoom automático de iOS al enfocar */
+/* Botones nativos (pestañas, casillas, obturador): el mismo foco que los componentes de Misty. */
+button:focus-visible {
+  outline: 3px solid var(--misty-focus-ring);
+  outline-offset: 2px;
+}
+
+/* 16px evita el zoom automático de iOS al enfocar; 44px es el alto táctil de los botones `lg`. */
+misty-input::part(input) {
+  height: 44px;
   font-size: 16px;
 }
 
-input:focus,
-select:focus {
-  outline: 2px solid var(--accent-2);
-  outline-offset: 1px;
+/* El radio pequeño de Misty (11px) deja redonda una casilla de 18px: parecería un botón de radio. */
+misty-checkbox {
+  --misty-radius-sm: 5px;
 }
 
-.btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  border: none;
-  border-radius: 12px;
-  padding: 12px 18px;
-  font-weight: 600;
-  background: var(--surface-2);
-}
-
-.btn:disabled {
-  opacity: 0.5;
-  cursor: default;
-}
-
-.btn-primary {
-  background: var(--accent);
-  color: #fff;
-}
-
-.btn-danger {
-  background: transparent;
-  color: var(--accent);
-  border: 1px solid var(--accent);
-}
-
-.btn-block {
-  width: 100%;
+/* Misty no tiene un botón de peligro: se tiñe la variante `tinted`. */
+misty-button.danger {
+  --misty-accent-text: var(--misty-danger-text);
+  --misty-accent-light-2: var(--misty-danger-light-2);
+  --misty-accent-light-3: var(--misty-danger-light-3);
+  --misty-accent-light-4: var(--misty-danger-light-4);
 }
 
 .muted {
-  color: var(--muted);
+  color: var(--misty-text-3);
+}
+
+.small {
+  font-size: var(--misty-font-size-sm);
+  margin: 0;
 }
 
 .error {
-  color: var(--accent);
+  color: var(--misty-danger-text);
 }
 
 .screen {
@@ -126,5 +104,5 @@ select:focus {
   gap: 16px;
   max-width: 420px;
   margin: 0 auto;
-  padding: calc(var(--safe-top) + 24px) 24px calc(var(--safe-bottom) + 24px);
+  padding: calc(var(--safe-top) + 24px) 20px calc(var(--safe-bottom) + 24px);
 }

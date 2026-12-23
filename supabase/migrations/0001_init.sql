@@ -24,6 +24,10 @@ alter table public.profiles enable row level security;
 revoke update on public.profiles from authenticated, anon;
 grant update (display_name, training_consent) on public.profiles to authenticated;
 
+-- Los proyectos nuevos de Supabase no exponen las tablas a la API: hay que conceder cada permiso.
+-- Qué filas ve cada persona lo deciden las políticas de abajo.
+grant select on public.profiles to authenticated;
+
 -- ¿El usuario actual está aprobado? security definer evita recursión con las políticas de profiles.
 create function public.is_approved()
 returns boolean
@@ -87,6 +91,8 @@ create index cats_user_created_idx on public.cats (user_id, created_at desc);
 create index cats_created_idx on public.cats (created_at desc);
 
 alter table public.cats enable row level security;
+
+grant select, insert, update, delete on public.cats to authenticated;
 
 create policy "los aprobados ven los gatos de todos"
   on public.cats for select to authenticated

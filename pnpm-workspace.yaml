@@ -1,0 +1,5 @@
+# pnpm no instala versiones con menos de 24 h. Estas dos son nuestras y se revisaron;
+# la excepción se puede borrar a partir del 2026-12-24.
+minimumReleaseAgeExclude:
+  - '@misty-ds/web@0.4.0'
+  - '@misty-ds/tokens@0.4.0'
