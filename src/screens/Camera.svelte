@@ -108,7 +108,8 @@
   }
 </script>
 
-<div class="camera">
+<!-- Oscuro mientras hay vídeo, porque los controles van encima; sin cámara se ve el fondo de la app. -->
+<div class="camera" class:video={status !== 'unavailable'} data-theme={status === 'unavailable' ? undefined : 'dark'}>
   <!-- svelte-ignore a11y_media_has_caption -->
   <video bind:this={video} playsinline muted autoplay class:hidden={status !== 'live'}></video>
 
@@ -125,13 +126,13 @@
 
   <div class="top">
     {#if modelState === 'loading'}
-      <span class="pill">Preparando el detector…</span>
+      <span class="pill" role="status">Preparando el detector…</span>
     {:else if modelState === 'error'}
-      <span class="pill warn">Detector sin cargar: se reintentará al disparar</span>
+      <span class="pill warn" role="status">Detector sin cargar: se reintentará al disparar</span>
     {/if}
   </div>
 
-  {#if error}<p class="toast">{error}</p>{/if}
+  {#if error}<p class="toast" role="alert">{error}</p>{/if}
 
   <div class="controls">
     <button class="side" onclick={() => fileInput.click()} aria-label="Elegir de la galería">
@@ -165,8 +166,12 @@
   .camera {
     position: relative;
     height: 100%;
-    background: #000;
+    color: var(--misty-text-1);
     overflow: hidden;
+  }
+
+  .camera.video {
+    background: var(--misty-color-black);
   }
 
   video {
@@ -200,7 +205,7 @@
   .flash {
     position: absolute;
     inset: 0;
-    background: #fff;
+    background: var(--misty-color-white);
     opacity: 0.7;
   }
 
@@ -214,14 +219,14 @@
   }
 
   .pill {
-    background: rgba(0, 0, 0, 0.55);
+    background: var(--misty-surface-popup);
     padding: 6px 12px;
-    border-radius: 999px;
-    font-size: 13px;
+    border-radius: var(--misty-radius-pill);
+    font-size: var(--misty-font-size-sm);
   }
 
   .pill.warn {
-    color: var(--warn);
+    color: var(--misty-warning-text);
   }
 
   .toast {
@@ -231,10 +236,12 @@
     bottom: calc(var(--tabbar-h) + var(--safe-bottom) + 120px);
     margin: 0;
     padding: 12px;
-    border-radius: 12px;
-    background: rgba(255, 77, 109, 0.9);
+    border-radius: var(--misty-radius-md);
+    border: 1px solid var(--misty-danger-icon);
+    background: var(--misty-surface-popup);
+    color: var(--misty-danger-text);
     text-align: center;
-    font-size: 14px;
+    font-size: var(--misty-font-size-md);
   }
 
   .controls {
@@ -252,7 +259,7 @@
     height: 52px;
     border-radius: 50%;
     border: none;
-    background: rgba(0, 0, 0, 0.45);
+    background: var(--misty-surface-popup);
     display: grid;
     place-items: center;
   }
@@ -265,7 +272,7 @@
     width: 26px;
     height: 26px;
     fill: none;
-    stroke: #fff;
+    stroke: currentColor;
     stroke-width: 1.8;
     stroke-linejoin: round;
   }
@@ -274,11 +281,11 @@
     width: 78px;
     height: 78px;
     border-radius: 50%;
-    border: 5px solid #fff;
-    background: rgba(255, 77, 109, 0.85);
+    border: 5px solid var(--misty-color-white);
+    background: var(--misty-accent-6);
     display: grid;
     place-items: center;
-    transition: transform 0.1s;
+    transition: transform var(--misty-motion-duration-fast) var(--misty-motion-easing-standard);
   }
 
   .shutter:active {
@@ -288,8 +295,8 @@
   .spinner {
     width: 28px;
     height: 28px;
-    border: 3px solid rgba(255, 255, 255, 0.4);
-    border-top-color: #fff;
+    border: 3px solid color-mix(in srgb, var(--misty-text-on-accent) 40%, transparent);
+    border-top-color: var(--misty-text-on-accent);
     border-radius: 50%;
     animation: spin 0.8s linear infinite;
   }

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Field from '../components/Field.svelte'
   import InstallSteps from '../components/InstallSteps.svelte'
   import { auth, saveProfile, signOut } from '../lib/auth.svelte'
 
@@ -26,19 +27,21 @@
 
   {#if !auth.profile}
     <p class="error">No se pudo cargar tu perfil. Revisa la conexión e inténtalo de nuevo.</p>
-    <button class="btn" onclick={() => location.reload()}>Reintentar</button>
+    <misty-button size="lg" onclick={() => location.reload()}>Reintentar</misty-button>
   {:else}
     <form onsubmit={submit}>
-      <label for="name">¿Cómo te verán tus amigos?</label>
-      <input id="name" required maxlength="40" bind:value={name} placeholder="Tu nombre o apodo" />
+      <misty-surface>
+        <div class="fields">
+          <Field label="¿Cómo te verán tus amigos?" required maxlength={40} bind:value={name} placeholder="Tu nombre o apodo" />
 
-      <label class="check">
-        <input type="checkbox" bind:checked={consent} />
-        <span>
-          Acepto que mis fotos de gatos se usen para entrenar el modelo que reconoce los tipos de pelaje.
-          <span class="muted">(Opcional; puedes cambiarlo después.)</span>
-        </span>
-      </label>
+          <misty-checkbox checked={consent} onchange={(e) => (consent = e.currentTarget.checked)}>
+            <span class="consent">
+              Acepto que mis fotos de gatos se usen para entrenar el modelo que reconoce los tipos de pelaje.
+              <span class="muted">(Opcional; puedes cambiarlo después.)</span>
+            </span>
+          </misty-checkbox>
+        </div>
+      </misty-surface>
 
       {#if !auth.profile.approved}
         <p class="note">
@@ -49,51 +52,32 @@
 
       <InstallSteps />
 
-      <button class="btn btn-primary btn-block" disabled={busy}>{busy ? 'Guardando…' : 'Empezar a cazar gatos'}</button>
+      <misty-button type="submit" size="lg" disabled={busy}>{busy ? 'Guardando…' : 'Empezar a cazar gatos'}</misty-button>
     </form>
-    {#if error}<p class="error">{error}</p>{/if}
-    <button class="btn btn-block link" onclick={signOut}>Salir</button>
+    {#if error}<p class="error" role="alert">{error}</p>{/if}
+    <misty-button variant="ghost" onclick={signOut}>Salir</misty-button>
   {/if}
 </div>
 
 <style>
-  form {
+  form,
+  .fields {
     display: grid;
     gap: 14px;
   }
 
-  label {
-    font-size: 14px;
-    color: var(--muted);
-  }
-
-  .check {
-    display: flex;
-    gap: 10px;
-    align-items: flex-start;
-    color: var(--text);
-  }
-
-  .check input {
-    width: 20px;
-    height: 20px;
-    flex: none;
-    margin-top: 2px;
-    accent-color: var(--accent);
+  .consent {
+    font-size: var(--misty-font-size-md);
   }
 
   .note {
     margin: 0;
-    font-size: 14px;
     padding: 12px;
-    border-radius: 12px;
-    background: rgba(251, 191, 36, 0.1);
-    border: 1px solid rgba(251, 191, 36, 0.35);
-  }
-
-  .link {
-    background: none;
-    color: var(--muted);
-    font-weight: 400;
+    font-size: var(--misty-font-size-md);
+    border-radius: var(--misty-radius-md);
+    background: var(--misty-surface-2);
+    -webkit-backdrop-filter: var(--misty-glass-effect-filter);
+    backdrop-filter: var(--misty-glass-effect-filter);
+    border: 1px solid var(--misty-warning-icon);
   }
 </style>

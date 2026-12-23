@@ -5,14 +5,14 @@
 </script>
 
 <nav>
-  <button class:active={tab === 'camera'} onclick={() => (tab = 'camera')} aria-label="Cámara">
+  <button class:active={tab === 'camera'} onclick={() => (tab = 'camera')} aria-current={tab === 'camera' && 'page'}>
     <svg viewBox="0 0 24 24" aria-hidden="true">
       <path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z" />
       <circle cx="12" cy="13.5" r="3.5" />
     </svg>
     <span>Cámara</span>
   </button>
-  <button class:active={tab === 'collection'} onclick={() => (tab = 'collection')} aria-label="Colección">
+  <button class:active={tab === 'collection'} onclick={() => (tab = 'collection')} aria-current={tab === 'collection' && 'page'}>
     <svg viewBox="0 0 24 24" aria-hidden="true">
       <rect x="4" y="4" width="7" height="7" rx="1.5" />
       <rect x="13" y="4" width="7" height="7" rx="1.5" />
@@ -30,9 +30,10 @@
     height: calc(var(--tabbar-h) + var(--safe-bottom));
     padding-bottom: var(--safe-bottom);
     display: flex;
-    background: rgba(18, 13, 22, 0.92);
-    backdrop-filter: blur(12px);
-    border-top: 1px solid var(--border);
+    background: var(--misty-surface-popup);
+    -webkit-backdrop-filter: var(--misty-glass-effect-filter);
+    backdrop-filter: var(--misty-glass-effect-filter);
+    border-top: 1px solid var(--misty-border-2);
     z-index: 10;
   }
 
@@ -45,12 +46,17 @@
     gap: 2px;
     background: none;
     border: none;
-    color: var(--muted);
-    font-size: 12px;
+    color: var(--misty-text-3);
+    font-size: var(--misty-font-size-xs);
+  }
+
+  button:focus-visible {
+    outline-offset: -4px;
   }
 
   button.active {
-    color: var(--accent);
+    color: var(--misty-accent-text);
+    font-weight: var(--misty-font-weight-semibold);
   }
 
   svg {

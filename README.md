@@ -13,6 +13,7 @@ Los **amigos aprobados** comparten un feed con los gatos de todos. Cualquier otr
 | Pieza | Tecnología |
 |---|---|
 | Frontend | Svelte 5 + TypeScript + Vite, PWA con `vite-plugin-pwa` |
+| Diseño | [Misty](https://github.com/taoreta-ed/misty) (`@misty-ds/web` y `@misty-ds/tokens`), en claro y oscuro. Notas de uso en [`docs/misty-feedback.md`](docs/misty-feedback.md) |
 | Detección | `@mediapipe/tasks-vision` (EfficientDet-Lite0, clase COCO «cat») |
 | Pelaje | Heurística de color en HSV (`src/lib/coat.ts`); en la v2 se reemplaza por un modelo propio |
 | Cuentas, datos y fotos | Supabase (Auth con código por correo, Postgres con RLS y Storage) |
@@ -21,12 +22,12 @@ Los **amigos aprobados** comparten un feed con los gatos de todos. Cualquier otr
 ## Desarrollo
 
 ```bash
-npm install
-npm run dev          # http://localhost:5173 (en localhost la cámara funciona sin HTTPS)
-npm run dev:https    # con certificado local y --host, para probar desde el teléfono en tu red
-npm test             # pruebas (vitest)
-npm run check        # tipos (svelte-check + tsc)
-npm run build
+pnpm install
+pnpm dev          # http://localhost:5173 (en localhost la cámara funciona sin HTTPS)
+pnpm dev:https    # con certificado local y --host, para probar desde el teléfono en tu red
+pnpm test         # pruebas (vitest)
+pnpm check        # tipos (svelte-check + tsc)
+pnpm build
 ```
 
 Sin `.env.local` la app arranca en modo invitado: sirve para probar la cámara, la detección y la colección local.
@@ -64,7 +65,7 @@ La aprobación la aplica la base de datos, no solo la interfaz. Sin `approved`, 
 ## Publicar en Vercel
 
 1. En [vercel.com](https://vercel.com), **Add New → Project** e importa este repositorio de GitHub.
-2. Framework: **Vite** (se detecta solo). Build: `npm run build`. Output: `dist`.
+2. Framework: **Vite** (se detecta solo). Build: `pnpm build` (Vercel usa pnpm al ver `pnpm-lock.yaml`). Output: `dist`.
 3. En **Environment Variables** añade `VITE_SUPABASE_URL` y `VITE_SUPABASE_ANON_KEY`.
 4. Cada `git push` a `main` publica una versión nueva.
 
@@ -80,12 +81,18 @@ La app muestra estos pasos al crear la cuenta y en Colección → menú de cuent
 ```
 src/
   lib/          detector (MediaPipe), coat (heurística), image (recortes y WebP),
-                cats (servidor o local), localCats (IndexedDB), auth, install, supabase
+                cats (servidor o local), localCats (IndexedDB), auth, install, supabase,
+                theme (claro/oscuro), catBackdrop (fondo de píxeles)
   screens/      Login, Onboarding, Camera, ResultCard, Collection, CatDetail
-  components/   TabBar, CoatBadge, InstallSteps
+  components/   CatBackdrop, Field, CoatPicker, CoatBadge, TabBar, InstallSteps
 supabase/migrations/0001_init.sql
 tests/          pruebas de la heurística y utilidades de imagen
 ```
+
+## Pendientes
+
+- [ ] **Quitar la excepción de pnpm** (desde el 24 de diciembre de 2026): el proyecto pasó de npm a pnpm, que no instala versiones con menos de 24 horas. `pnpm-workspace.yaml` exceptúa `@misty-ds/web@0.4.0` y `@misty-ds/tokens@0.4.0`, que ya no lo necesitarán. Borra el archivo y comprueba con `pnpm install`.
+- [ ] **Quitar los arreglos provisionales de Misty** cuando salga una versión que los resuelva, empezando por `src/lib/misty.ts`. La lista está en [`docs/misty-feedback.md`](docs/misty-feedback.md).
 
 ## Próximo paso (v2): entrenar el modelo de pelaje
 
