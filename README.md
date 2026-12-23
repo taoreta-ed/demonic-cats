@@ -36,16 +36,18 @@ Sin `.env.local` la app arranca en modo invitado: sirve para probar la cámara, 
 
 1. Crea un proyecto en [supabase.com](https://supabase.com) (plan gratuito).
 2. **SQL Editor** → pega y ejecuta [`supabase/migrations/0001_init.sql`](supabase/migrations/0001_init.sql). Crea las tablas, las políticas RLS, el bucket `cat-photos` y el trigger que crea el perfil.
-3. **Project Settings → API**: copia la URL y la `anon key` en un archivo `.env.local` (usa `.env.example` como guía).
-4. **Authentication → Email Templates → Magic Link**: añade el código al correo, por ejemplo:
+3. **Project Settings → API Keys** (o el botón **Connect**): copia la URL del proyecto y la clave `publishable` (`sb_publishable_…`; la `anon` antigua también sirve) en un archivo `.env.local`, con `.env.example` como guía. Nunca uses aquí la clave `secret` ni la `service_role`: se saltan todas las políticas.
+4. **Authentication → URL Configuration**: en *Site URL* pon la URL de Vercel (o `http://localhost:5173` mientras desarrollas). En *Redirect URLs* añade `http://localhost:5173` y las demás direcciones desde las que abras la app.
+5. **Authentication → SMTP Settings**: configura un SMTP propio. El correo integrado de Supabase solo escribe a los miembros de tu organización, permite unos 2 mensajes por hora y, en proyectos gratuitos creados desde el 3 de junio de 2026, no deja cambiar las plantillas. Resend sirve si tienes un dominio propio.
+6. **Authentication → Email Templates**: añade el código a **las dos** plantillas, *Magic link or OTP* y *Confirm sign up* (la que recibe quien entra por primera vez):
    ```html
    <h2>Tu código para Demonic Cats</h2>
    <p style="font-size:28px;letter-spacing:6px"><strong>{{ .Token }}</strong></p>
    <p>O entra con este enlace: <a href="{{ .ConfirmationURL }}">abrir Demonic Cats</a></p>
    ```
    > En iPhone, un enlace del correo se abre en Safari y no dentro de la app instalada, que tiene su propia sesión. Por eso la app pide el **código**.
-5. **Authentication → URL Configuration**: en *Site URL* pon la URL de Vercel (y `http://localhost:5173` en *Redirect URLs* para desarrollo).
-6. El correo integrado de Supabase permite pocos envíos por hora. Para un grupo pequeño basta; si se queda corto, configura un SMTP gratuito (por ejemplo Resend) en **Authentication → SMTP Settings**.
+
+Sin los pasos 5 y 6 ya puedes probar con tu propio correo, el de tu cuenta de Supabase: llegará un enlace en lugar de un código.
 
 ## Aprobar a un amigo
 
